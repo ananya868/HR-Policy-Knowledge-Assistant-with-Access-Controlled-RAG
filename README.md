@@ -1,0 +1,2 @@
+# HR-Policy-Knowledge-Assistant-with-Access-Controlled-RAG
+Access-controlled RAG-based HR &amp; Policy Knowledge Assistant. Employees get instant, cited answers from internal policy documents, filtered in real time by role, region, and seniority so no one ever sees content they're not authorized to access. Hybrid retrieval, re-ranking, and grounded generation, built for GDPR-compliant enterprise deployment.
