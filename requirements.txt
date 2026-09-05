@@ -1,0 +1,7 @@
+# Ingestion and chunking
+pydantic==2.13.5
+PyYAML==6.0.3
+python-frontmatter==1.3.0
+
+# Testing
+pytest==9.1.1

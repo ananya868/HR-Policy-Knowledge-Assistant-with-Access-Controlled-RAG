@@ -219,3 +219,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated chunk artifacts (reproducible via scripts/build_chunks.py)
+data/
