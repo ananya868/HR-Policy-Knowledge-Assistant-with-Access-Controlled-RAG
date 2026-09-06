@@ -13,7 +13,8 @@ numpy==2.5.2
 FlagEmbedding==1.4.2
 qdrant-client==1.19.0
 
-# Answer generation
+# Answer generation (either backend works; the factory picks by which key is set)
+openai==3.8.0
 anthropic==1.4.0
 
 # Testing

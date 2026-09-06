@@ -18,6 +18,7 @@ Two guards run after generation:
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Protocol, Sequence
@@ -25,7 +26,13 @@ from typing import Protocol, Sequence
 from .models import User
 from .reranker import RankedChunk
 
-MODEL = "claude-opus-5"
+ANTHROPIC_MODEL = "claude-opus-5"
+
+# Overridable with HRRAG_OPENAI_MODEL. Which models an account can reach varies,
+# so this is a starting point rather than a guarantee; scripts/list_models.py
+# prints what a given key actually has access to.
+DEFAULT_OPENAI_MODEL = "gpt-4o"
+
 MAX_TOKENS = 4096  # answers are short by design; well below any timeout risk
 
 CITATION_RE = re.compile(r"\[([A-Za-z0-9._\-]+__s[A-Za-z0-9.]+__p\d+)\]")
@@ -150,10 +157,85 @@ def generate_answer(
     )
 
 
-class AnthropicClient:
-    """Real client. Requires ANTHROPIC_API_KEY or a configured profile."""
+class OpenAIClient:
+    """OpenAI backend. Requires OPENAI_API_KEY.
 
-    def __init__(self, model: str = MODEL, effort: str = "medium"):
+    Kept deliberately minimal in the parameters it sends. Model families differ
+    on which knobs they accept: newer reasoning models reject `temperature` and
+    replace `max_tokens` with `max_completion_tokens`. Rather than branch on
+    model name, which goes stale, the token cap is attempted and dropped if the
+    API rejects it.
+    """
+
+    def __init__(self, model: str | None = None, max_output_tokens: int | None = MAX_TOKENS):
+        import openai
+
+        self._client = openai.OpenAI()
+        self.model = model or os.environ.get("HRRAG_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
+        self.max_output_tokens = max_output_tokens
+        self.last_usage: dict = {}
+
+    def complete(self, system: str, user: str) -> str:
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
+
+        def call(cap_kwarg: str | None):
+            kwargs: dict = {"model": self.model, "messages": messages}
+            if cap_kwarg and self.max_output_tokens:
+                kwargs[cap_kwarg] = self.max_output_tokens
+            return self._client.chat.completions.create(**kwargs)
+
+        try:
+            response = call("max_completion_tokens")
+        except Exception as exc:
+            # Only retry when the API rejected the token-cap parameter itself.
+            # Auth, rate-limit and network failures must surface immediately
+            # rather than being retried under a different parameter name.
+            message = str(exc).lower()
+            is_param_error = any(
+                marker in message
+                for marker in (
+                    "max_completion_tokens",
+                    "max_tokens",
+                    "unsupported_parameter",
+                    "unrecognized request argument",
+                )
+            )
+            if not is_param_error:
+                raise
+            response = call("max_tokens")
+
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            self.last_usage = {
+                "input_tokens": getattr(usage, "prompt_tokens", None),
+                "output_tokens": getattr(usage, "completion_tokens", None),
+            }
+        return response.choices[0].message.content or ""
+
+
+def make_llm_client() -> LLMClient:
+    """Pick a backend from whichever API key is configured.
+
+    OpenAI is preferred when both are present, because that is the key this
+    project is currently set up against.
+    """
+    if os.environ.get("OPENAI_API_KEY"):
+        return OpenAIClient()
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return AnthropicClient()
+    raise RuntimeError(
+        "No LLM API key found. Set OPENAI_API_KEY (or ANTHROPIC_API_KEY) "
+        "in your environment."
+    )
+
+
+class AnthropicClient:
+    """Anthropic backend. Requires ANTHROPIC_API_KEY or a configured profile."""
+
+    def __init__(self, model: str = ANTHROPIC_MODEL, effort: str = "medium"):
         import anthropic
 
         self._client = anthropic.Anthropic()

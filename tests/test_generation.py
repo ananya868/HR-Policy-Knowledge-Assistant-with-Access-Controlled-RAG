@@ -54,9 +54,10 @@ CONFIDENTIAL_DOCS = {
     "09-onboarding-offboarding-executive-exit",
 }
 
-HAS_API_KEY = bool(os.environ.get("ANTHROPIC_API_KEY"))
+HAS_API_KEY = bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"))
 requires_llm = pytest.mark.skipif(
-    not HAS_API_KEY, reason="ANTHROPIC_API_KEY not set; live model tests skipped"
+    not HAS_API_KEY,
+    reason="neither OPENAI_API_KEY nor ANTHROPIC_API_KEY set; live model tests skipped",
 )
 
 
@@ -374,9 +375,11 @@ class TestPipelineInvariants:
 class TestLiveModel:
     @pytest.fixture(scope="class")
     def pipe(self, store, embedder, reranker):
-        from hrrag.generation import AnthropicClient
+        from hrrag.generation import make_llm_client
 
-        return Pipeline(store, embedder, reranker, llm=AnthropicClient(), audit=AuditLog(":memory:"))
+        return Pipeline(
+            store, embedder, reranker, llm=make_llm_client(), audit=AuditLog(":memory:")
+        )
 
     def test_grounded_answer_with_valid_citations(self, pipe):
         r = pipe.ask("How many days of annual leave do I get?", personas.get("munich_engineer"))

@@ -54,12 +54,12 @@ def main() -> int:
 
     llm = None
     if not args.no_answer:
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            print("ANTHROPIC_API_KEY is not set; showing retrieval only.\n", file=sys.stderr)
-        else:
-            from hrrag.generation import AnthropicClient
+        from hrrag.generation import make_llm_client
 
-            llm = AnthropicClient()
+        try:
+            llm = make_llm_client()
+        except RuntimeError as exc:
+            print(f"{exc}\nShowing retrieval only.\n", file=sys.stderr)
 
     audit = AuditLog(ROOT / "data" / "audit.sqlite3")
     pipe = Pipeline(store, embedder, reranker, llm=llm, audit=audit)
