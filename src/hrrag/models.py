@@ -133,6 +133,38 @@ class DocumentMetadata(BaseModel):
 # --------------------------------------------------------------------------
 
 
+class User(BaseModel):
+    """The identity a query is executed as.
+
+    In a real deployment these four attributes come from the company identity
+    provider. In the demo they come from a persona picker.
+
+    A user holds exactly one value per axis. In particular a user may not have
+    region "All": that value exists only as a document tag meaning "visible at
+    every site", and allowing it as a user attribute would silently grant
+    cross-site access.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    user_id: str = Field(min_length=1)
+    display_name: str = Field(min_length=1)
+    role: Role
+    region: Region
+    employment_type: EmploymentType
+    seniority: Seniority
+
+    @field_validator("region")
+    @classmethod
+    def _region_must_be_a_real_site(cls, v: Region) -> Region:
+        if v is Region.ALL:
+            raise ValueError(
+                'region "All" is a document tag, not a user attribute; '
+                "a user must belong to exactly one site"
+            )
+        return v
+
+
 class Chunk(BaseModel):
     """One retrievable unit of text, carrying its own permission tags.
 

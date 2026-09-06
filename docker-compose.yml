@@ -1,0 +1,14 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.18.1
+    container_name: hrrag-qdrant
+    # Host port 6343 rather than the default 6333, which is commonly already
+    # taken by another local Qdrant. The container port stays 6333.
+    ports:
+      - "6343:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:
