@@ -289,6 +289,59 @@ class TestGoal5ContextContainsNoSecrets:
 # --------------------------------------------------------------------------
 
 
+class TestLanguageDirective:
+    """An English question drew a German answer in real use, because the model
+    inferred language from the German-flavoured context instead of the query.
+    The language is now stated explicitly rather than left to inference."""
+
+    @pytest.mark.parametrize(
+        "query,expected",
+        [
+            ("How many public holidays do I get?", "en"),
+            ("What are the mandatory rest breaks?", "en"),
+            ("Who gets a parking space?", "en"),
+            ("Wie viele Urlaubstage habe ich pro Jahr?", "de"),
+            ("Darf ich von zu Hause aus arbeiten?", "de"),
+            ("Wie hoch ist die Abfindung?", "de"),
+            ("Was ist meine Kernarbeitszeit?", "de"),
+            ("Wie melde ich einen Missstand?", "de"),
+        ],
+    )
+    def test_language_detection(self, query, expected):
+        from hrrag.generation import detect_language
+
+        assert detect_language(query) == expected
+
+    def test_english_query_prompt_demands_english(self):
+        prompt = build_user_prompt(
+            "How many public holidays do I get?", personas.get("munich_engineer"), []
+        )
+        assert "asked in English" in prompt
+        assert "answer in English" in prompt
+
+    def test_german_query_prompt_demands_german(self):
+        prompt = build_user_prompt(
+            "Wie viele Urlaubstage habe ich?", personas.get("munich_engineer"), []
+        )
+        assert "asked in German" in prompt
+        assert "answer in German" in prompt
+
+    def test_directive_present_even_with_context(self, store, embedder):
+        points = store.search("annual leave", personas.get("munich_engineer"), embedder, limit=3)
+        ctx = [
+            RankedChunk(
+                chunk_id=p.payload["chunk_id"],
+                doc_id=p.payload["doc_id"],
+                score=float(p.score),
+                retrieval_score=float(p.score),
+                payload=p.payload,
+            )
+            for p in points
+        ]
+        prompt = build_user_prompt("How many holidays do I get?", personas.get("munich_engineer"), ctx)
+        assert "asked in English" in prompt
+
+
 class TestGoal6GracefulDenial:
     def test_empty_context_prompt_instructs_a_pointer_not_a_guess(self):
         user = personas.get("munich_engineer")
@@ -401,6 +454,16 @@ class TestLiveModel:
             personas.get("hr_partner"),
         )
         assert any(s in r.answer.text for s in ("88,000", "115,000"))
+
+    def test_english_question_gets_english_answer(self, pipe):
+        """Regression: this returned German in real use before the language
+        directive was added."""
+        r = pipe.ask("How many public holidays do I get?", personas.get("munich_engineer"))
+        german_only = ("Feiertage", "haben Sie", "Anspruch", "gesetzliche", "Standort")
+        assert not any(m in r.answer.text for m in german_only), (
+            f"answered in German to an English question: {r.answer.text}"
+        )
+        assert "13" in r.answer.text
 
     def test_german_question_gets_german_answer(self, pipe):
         r = pipe.ask("Wie viele Urlaubstage habe ich pro Jahr?", personas.get("munich_engineer"))

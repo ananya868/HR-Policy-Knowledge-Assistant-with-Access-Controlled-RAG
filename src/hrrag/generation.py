@@ -109,11 +109,60 @@ def build_context(chunks: Sequence[RankedChunk]) -> str:
     return "\n\n".join(blocks)
 
 
+GERMAN_MARKERS = {
+    "wie", "viele", "was", "wer", "wo", "wann", "warum", "welche", "welcher",
+    "ich", "mein", "meine", "meinen", "mir", "mich", "habe", "hab", "bin",
+    "ist", "sind", "kann", "darf", "muss", "soll", "wird", "werden",
+    "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen",
+    "und", "oder", "nicht", "kein", "keine", "fuer", "für", "von", "mit",
+    "auf", "bei", "nach", "aus", "zum", "zur", "im", "am", "es", "gibt",
+}
+
+
+def detect_language(text: str) -> str:
+    """Cheap German/English detector, returning "de" or "en".
+
+    Deliberately a heuristic rather than a dependency: the corpus is bilingual
+    in exactly two languages and the cost of being wrong is a wrong-language
+    answer, not a security failure. Umlauts and eszett are decisive; otherwise
+    it counts common German function words.
+    """
+    lowered = text.lower()
+    if any(ch in lowered for ch in "äöüß"):
+        return "de"
+    words = re.findall(r"[a-zäöüß]+", lowered)
+    if not words:
+        return "en"
+    hits = sum(1 for w in words if w in GERMAN_MARKERS)
+    return "de" if hits / len(words) >= 0.25 else "en"
+
+
+def language_instruction(query: str) -> str:
+    """Explicit language directive.
+
+    Left to inference, a model surrounded by German policy terms and a German
+    site name will drift into German even for an English question. Stating the
+    answer language removes the inference step entirely.
+    """
+    if detect_language(query) == "de":
+        return (
+            "The employee asked in German. Write your entire answer in German, "
+            "even though the excerpts below are in English."
+        )
+    return (
+        "The employee asked in English. Write your entire answer in English, "
+        "even though site names, legal references and policy titles in the "
+        "excerpts are German. Keep those proper nouns in their original form."
+    )
+
+
 def build_user_prompt(query: str, user: User, chunks: Sequence[RankedChunk]) -> str:
+    lang = language_instruction(query)
     if not chunks:
         return (
             f"Employee: {user.display_name} ({user.role.value}, {user.region.value} site)\n"
             f"Question: {query}\n\n"
+            f"{lang}\n\n"
             "No policy excerpts are available to this employee for this question. "
             "Tell them the information is not available to them and that they should "
             "contact their site's HR Business Partner. Do not speculate about what the "
@@ -123,6 +172,7 @@ def build_user_prompt(query: str, user: User, chunks: Sequence[RankedChunk]) -> 
         f"Employee: {user.display_name} ({user.role.value}, {user.region.value} site, "
         f"{user.employment_type.value}, {user.seniority.value})\n"
         f"Question: {query}\n\n"
+        f"{lang}\n\n"
         f"Policy excerpts this employee is authorised to read:\n\n"
         f"{build_context(chunks)}"
     )

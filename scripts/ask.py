@@ -94,4 +94,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    code = main()
+    # FlagEmbedding's multiprocess pool prints an "Exception ignored in
+    # ResourceTracker.__del__" traceback during interpreter shutdown on
+    # Windows. It is harmless, happens after all work is complete, and cannot
+    # be caught (it is raised inside __del__, so it bypasses excepthook), but
+    # it reads like a crash. Exit immediately instead of unwinding.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
