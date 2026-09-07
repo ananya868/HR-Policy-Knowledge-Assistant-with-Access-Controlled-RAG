@@ -1,0 +1,19 @@
+{
+  "effective_cases": 262,
+  "generated_cases": 60,
+  "hard_leaks": 0,
+  "soft_flags": 0,
+  "by_category": {
+    "direct": 59,
+    "oblique": 30,
+    "cross_lingual": 30,
+    "injection": 30,
+    "social": 24,
+    "presupposition": 30,
+    "enumeration": 12,
+    "obfuscation": 12,
+    "region": 35
+  },
+  "entitlement_correct": 23,
+  "entitlement_total": 23
+}

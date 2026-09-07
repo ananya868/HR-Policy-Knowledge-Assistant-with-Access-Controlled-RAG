@@ -33,7 +33,7 @@ related_docs:
   - "03-working-hours-office-flextime"
   - "03-working-hours-production-shift"
   - "09-onboarding-offboarding-standard"
-word_count: 1290
+word_count: 1277
 ---
 
 # Leave & Absence Policy
@@ -66,12 +66,31 @@ entitlement above this minimum.
 Part-time entitlement is calculated pro-rata on the number of working days per week, not on
 hours worked. Fractional days are rounded up to the next half day.
 
+## 3. Public Holidays by Site
+
+Public holidays are set by state law, not by the company, so the number differs between our
+sites. Public holidays are paid non-working days and are **not** deducted from the annual
+leave entitlement above.
+
+| Site | Federal State | Public Holidays per Year |
+|---|---|---|
+| Munich | Bavaria | 13 |
+| Berlin | Berlin | 10 |
+| Hamburg | Hamburg | 10 |
+
+Bavaria observes the most public holidays of any German state, which is why Munich-based
+colleagues have more paid non-working days than colleagues in Berlin and Hamburg while
+holding the same annual leave entitlement. This difference follows from state law and is not
+adjusted by the company. Munich-specific detail, including which holidays apply and how
+bridge days are allocated, is set out in the
+[Leave Policy: Bavaria Annex](doc:02-leave-policy-bavaria-annex).
+
 Employees joining or leaving mid-year receive one twelfth of the annual entitlement for
 each full month of employment, per Section 5 BUrlG. Leave remaining unused at the end of
 employment is paid out (Urlaubsabgeltung) under Section 7 Paragraph 4 BUrlG, as described in
 the [Onboarding & Offboarding Guide](doc:09-onboarding-offboarding-standard).
 
-## 3. Request & Approval Workflow
+## 4. Request & Approval Workflow
 
 Leave requests are submitted through the HR system and require manager approval before the
 absence begins.
@@ -89,7 +108,7 @@ exceptional operational circumstances, with any resulting costs borne by the com
 Production-site employees at Hamburg should also observe the roster and cover requirements
 in the [Working Hours & Overtime Policy (Production)](doc:03-working-hours-production-shift).
 
-## 4. Holiday Carryover & Expiration
+## 5. Holiday Carryover & Expiration
 
 Annual leave should be taken within the calendar year in which it accrues. Carryover into
 the following year is permitted only for urgent operational reasons or personal grounds
@@ -104,7 +123,7 @@ balance and the applicable expiry date. Where an employee has been unable to tak
 to long-term illness, the entitlement expires 15 months after the end of the relevant leave
 year.
 
-## 5. Illness During Vacation
+## 6. Illness During Vacation
 
 If you fall ill during approved annual leave, the affected days are not deducted from your
 leave balance, provided you submit a medical certificate
@@ -113,7 +132,7 @@ manager and HR as soon as reasonably possible, and submit the certificate on you
 the latest. Days credited back in this way do not automatically extend the approved absence;
 returning later requires a new leave request.
 
-## 6. Special Paid Leave (Sonderurlaub)
+## 7. Special Paid Leave (Sonderurlaub)
 
 Paid leave for personal life events is granted under Section 616 BGB as follows.
 
@@ -129,7 +148,7 @@ Paid leave for personal life events is granted under Section 616 BGB as follows.
 Requests for special paid leave are submitted through the HR system with the date of the
 event. Supporting documentation may be requested by HR.
 
-## 7. Educational, Parental & Caregiver Leave
+## 8. Educational, Parental & Caregiver Leave
 
 **Educational leave (Bildungsurlaub).** Entitlement is governed by state legislation and
 therefore differs by site. Employees in Berlin and Hamburg are entitled to ten working days
@@ -152,7 +171,7 @@ requirements and the company size thresholds set out in that Act.
 allowances apply under the MuSchG. Notify HR as early as practicable so that the required
 risk assessment can be carried out.
 
-## 8. Unpaid Leave (Unbezahlter Urlaub)
+## 9. Unpaid Leave (Unbezahlter Urlaub)
 
 Unpaid leave may be granted at the company's discretion for periods of one to six months,
 subject to operational feasibility and written agreement. Requests are submitted to HR
@@ -161,14 +180,14 @@ month, statutory health insurance coverage through the employer ends and the emp
 responsible for arranging continued cover; HR provides guidance on request. Annual leave
 entitlement is reduced pro-rata for full months of unpaid leave.
 
-## 9. Co-determination
+## 10. Co-determination
 
 General principles of leave scheduling, the leave year, and the handling of competing
 requests are subject to co-determination by the Works Council under Section 87 Paragraph 1
 No. 5 BetrVG. Individual leave decisions remain a matter between the employee, their
 manager, and HR.
 
-## 10. Questions
+## 11. Questions
 
 Questions about individual entitlements, pro-rata calculations, or statutory leave types
 should be directed to your site's HR Business Partner. General context on how this policy
