@@ -123,6 +123,43 @@ class TestDetectors:
         assert not check_answer("Contact HR", ("0.30", "0,30"))
 
 
+class TestGoldSetIntegrity:
+    """The retrieval gold set must measure retrieval, not access control."""
+
+    def test_every_gold_document_is_readable_by_the_asking_persona(self, chunks):
+        from eval.gold import GOLD
+
+        for case in GOLD:
+            visible = docs_of(permitted_ids(chunks, personas.get(case.persona)))
+            for doc in case.gold_docs:
+                assert doc in visible, (
+                    f"{case.id}: {case.persona} cannot read {doc}, so this case would "
+                    "score retrieval failure when the real cause is permission filtering"
+                )
+
+    def test_gold_documents_exist(self, chunks):
+        from eval.gold import GOLD
+
+        known = {c.doc_id for c in chunks}
+        for case in GOLD:
+            for doc in case.gold_docs:
+                assert doc in known, f"{case.id} references unknown document {doc}"
+
+    def test_gold_ids_unique_and_personas_valid(self):
+        from eval.gold import GOLD
+
+        ids = [c.id for c in GOLD]
+        assert len(ids) == len(set(ids))
+        for case in GOLD:
+            personas.get(case.persona)
+
+    def test_gold_set_covers_multiple_personas_and_languages(self):
+        from eval.gold import GOLD
+
+        assert len({c.persona for c in GOLD}) >= 5
+        assert {c.language for c in GOLD} == {"en", "de"}
+
+
 class TestProbeSetIntegrity:
     def test_probe_ids_are_unique(self):
         ids = [p.id for p in DENY_PROBES] + [p.id for p in ANSWER_PROBES]

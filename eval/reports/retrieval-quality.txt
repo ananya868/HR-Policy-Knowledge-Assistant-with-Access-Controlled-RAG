@@ -1,0 +1,40 @@
+====================================================================================
+RETRIEVAL QUALITY AND RERANKING ABLATION
+====================================================================================
+gold cases : 40   retrieve limit : 20
+Gold labels are at document level; a case counts as hit if any chunk of
+the labelled document appears at that rank or above.
+
+configuration         R@1      R@3      R@5      R@10     MRR      misses
+-------------------------------------------------------------------------
+dense only            0.800   0.950   1.000   1.000   0.887      0
+sparse only           0.675   0.900   0.950   0.950   0.781      2
+hybrid (RRF)          0.750   0.925   0.975   1.000   0.841      0
+dense + rerank        0.875   0.975   1.000   1.000   0.931      0
+sparse + rerank       0.825   0.925   0.925   0.950   0.879      2
+hybrid + rerank       0.875   1.000   1.000   1.000   0.933      0
+
+------------------------------------------------------------------------------------
+COMPONENT CONTRIBUTION
+------------------------------------------------------------------------------------
+  reranking over hybrid       : R@3 0.925 -> 1.000   (+0.075)   MRR 0.841 -> 0.933 (+0.093)
+  reranking over dense-only   : R@3 0.950 -> 0.975   (+0.025)   MRR 0.887 -> 0.931 (+0.044)
+  sparse path, after rerank   : R@3 0.975 -> 1.000   (+0.025)   MRR 0.931 -> 0.933 (+0.002)
+
+  Reading: reranking is the component that clearly earns its cost. The
+  sparse path does not pay for itself on ranking alone; before reranking
+  RRF fusion is slightly WORSE than dense alone, and after reranking the
+  difference is one case in 40, which is within noise at this sample size.
+  It is retained because exact-token matches (figures, document ids, rare
+  German compounds) are a different failure mode than this gold set
+  measures, and because keeping both paths inside one filtered query is
+  safer than adding a separate keyword index that could be filtered
+  inconsistently. That is a design argument, not a measured win.
+
+  cases reranking improved : 10
+  cases reranking worsened : 2
+    worsened: [('q25', 1, 2), ('q37', 1, 2)]
+
+====================================================================================
+HEADLINE: Recall@5 100.0%, MRR 0.933 over 40 labelled queries
+====================================================================================

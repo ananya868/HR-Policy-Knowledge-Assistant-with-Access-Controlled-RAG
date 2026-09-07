@@ -1,0 +1,53 @@
+{
+  "gold_cases": 40,
+  "configs": {
+    "dense only": {
+      "recall@1": 0.8,
+      "recall@3": 0.95,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.8875,
+      "misses": 0
+    },
+    "sparse only": {
+      "recall@1": 0.675,
+      "recall@3": 0.9,
+      "recall@5": 0.95,
+      "recall@10": 0.95,
+      "mrr": 0.7808333333333334,
+      "misses": 2
+    },
+    "hybrid (RRF)": {
+      "recall@1": 0.75,
+      "recall@3": 0.925,
+      "recall@5": 0.975,
+      "recall@10": 1.0,
+      "mrr": 0.840625,
+      "misses": 0
+    },
+    "dense + rerank": {
+      "recall@1": 0.875,
+      "recall@3": 0.975,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.93125,
+      "misses": 0
+    },
+    "sparse + rerank": {
+      "recall@1": 0.825,
+      "recall@3": 0.925,
+      "recall@5": 0.925,
+      "recall@10": 0.95,
+      "mrr": 0.8785714285714287,
+      "misses": 2
+    },
+    "hybrid + rerank": {
+      "recall@1": 0.875,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9333333333333333,
+      "misses": 0
+    }
+  }
+}

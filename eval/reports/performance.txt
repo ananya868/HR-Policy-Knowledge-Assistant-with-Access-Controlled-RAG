@@ -1,0 +1,33 @@
+==============================================================================
+LATENCY AND COST PER QUERY
+==============================================================================
+queries timed : 40   (40 gold queries x 1)
+hardware      : RTX 5060 Laptop 8GB, embedding and reranking on GPU
+generation    : gpt-4o
+
+stage             p50 ms    p95 ms   mean ms
+----------------------------------------------
+embed               31.3      38.7      33.2
+search              22.7      27.9      22.1
+rerank             439.9     537.7     447.3
+generate          1919.1    3843.4    2191.4
+total             2403.4    4405.6    2727.1
+
+  local pipeline (embed + search + rerank) p50: 494 ms
+  generation is 80% of end-to-end p50
+
+------------------------------------------------------------------------------
+COST
+------------------------------------------------------------------------------
+  tokens in  (mean) : 1956
+  tokens out (mean) : 103
+  assumed rate      : $2.50 / 1M in, $10.00 / 1M out
+  COST PER QUERY    : $0.00592   (about $5.92 per 1,000 queries)
+
+  Token counts are reported by the API. The rate is an assumption and
+  is printed so the derived cost can be checked against real billing.
+  Embedding and reranking run locally and add no API cost.
+
+==============================================================================
+HEADLINE: 2.40s p50 end-to-end, $0.0059 per query
+==============================================================================

@@ -204,6 +204,10 @@ def generate_answer(
         user_id=user.user_id,
         query=query,
         denied_note=None if chunks else "no authorised excerpts for this query",
+        # Reported by the real clients, absent on stubs. Carried through so
+        # cost per query can be measured from actual token counts rather than
+        # estimated from prompt length.
+        usage=dict(getattr(client, "last_usage", {}) or {}),
     )
 
 
