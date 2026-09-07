@@ -24,6 +24,39 @@ def main() -> int:
     ap.add_argument("--reload", action="store_true")
     args = ap.parse_args()
 
+    # Preflight. The embedded store allows one process at a time, and failing
+    # inside the ASGI startup hook produces a portalocker traceback that says
+    # nothing useful. Check it here so the problem is reported plainly.
+    import os
+
+    from hrrag.store import ChunkStore, StoreLockedError
+
+    if not os.environ.get("HRRAG_QDRANT_URL"):
+        try:
+            probe = ChunkStore.local(str(ROOT / "data" / "qdrant"))
+            n = probe.count()
+            probe.client.close()
+        except StoreLockedError as exc:
+            print(f"\nCannot start.\n\n{exc}", file=sys.stderr)
+            return 1
+        except Exception as exc:
+            print(
+                f"\nCannot open the vector store: {exc}\n"
+                "Have you run `python scripts/build_chunks.py` and "
+                "`python scripts/index_chunks.py`?",
+                file=sys.stderr,
+            )
+            return 1
+        if n == 0:
+            print(
+                "\nThe vector store is empty. Run:\n"
+                "    python scripts/build_chunks.py\n"
+                "    python scripts/index_chunks.py\n",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"Vector store ready: {n} chunks indexed.")
+
     import uvicorn
 
     uvicorn.run("hrrag.api:app", host=args.host, port=args.port, reload=args.reload)

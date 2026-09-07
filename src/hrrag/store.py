@@ -28,6 +28,16 @@ class PermissionPayloadError(Exception):
     """Raised when a chunk would be indexed without complete permission tags."""
 
 
+class StoreLockedError(RuntimeError):
+    """The embedded store is already open in another process.
+
+    Qdrant's embedded mode allows a single writer, which is easy to hit when a
+    dev server, a script and a test run are all pointed at the same directory.
+    The underlying error is a portalocker traceback that says nothing about how
+    to recover, so it is translated here into something actionable.
+    """
+
+
 def _point_id(chunk_id: str) -> str:
     """Stable UUID derived from the chunk id, so re-indexing is idempotent."""
     return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id))
@@ -51,8 +61,28 @@ class ChunkStore:
 
     @classmethod
     def local(cls, path: str, collection: str = COLLECTION) -> "ChunkStore":
-        """Embedded mode: no server required. Exact search, identical filtering."""
-        return cls(QdrantClient(path=path), collection)
+        """Embedded mode: no server required. Exact search, identical filtering.
+
+        Only one process at a time may hold the storage directory.
+        """
+        try:
+            return cls(QdrantClient(path=path), collection)
+        except RuntimeError as exc:
+            if "already accessed by another instance" not in str(exc):
+                raise
+            raise StoreLockedError(
+                f"The embedded vector store at\n    {path}\n"
+                "is already open in another process. Qdrant's embedded mode allows "
+                "one process at a time.\n\n"
+                "Fix it in one of two ways:\n\n"
+                "  1. Stop whatever else is holding it. Usually another "
+                "`scripts/serve.py`,\n"
+                "     a Streamlit session, an indexing script, or a test run.\n\n"
+                "  2. Use a Qdrant server, which supports concurrent access:\n"
+                "         docker compose up -d\n"
+                "         set HRRAG_QDRANT_URL=http://localhost:6343\n"
+                "         python scripts/index_chunks.py --server --url http://localhost:6343\n"
+            ) from None
 
     @classmethod
     def memory(cls, collection: str = COLLECTION) -> "ChunkStore":
