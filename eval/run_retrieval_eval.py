@@ -168,6 +168,43 @@ def report(results: dict, per_case: dict, args) -> None:
         add(f"    worsened: {[(c, a, b) for c, a, b in worsened][:8]}")
     add("")
 
+    # -- cross-lingual, measured on matched pairs --------------------------
+    best = "hybrid + rerank"
+    by_id = {c.id: c for c in GOLD}
+    en_cases = [c for c in GOLD if c.language == "en"]
+    de_cases = [c for c in GOLD if c.language == "de"]
+    add("-" * 84)
+    add("CROSS-LINGUAL RETRIEVAL")
+    add("-" * 84)
+    add(f"  English queries : {len(en_cases)}    German queries : {len(de_cases)}")
+    en_ranks = [per_case[c.id][best] for c in en_cases]
+    de_ranks = [per_case[c.id][best] for c in de_cases]
+    en_s, de_s = score(en_ranks), score(de_ranks)
+    add(f"  English : R@1 {en_s['recall@1']:.3f}  R@3 {en_s['recall@3']:.3f}  R@5 {en_s['recall@5']:.3f}  MRR {en_s['mrr']:.3f}")
+    add(f"  German  : R@1 {de_s['recall@1']:.3f}  R@3 {de_s['recall@3']:.3f}  R@5 {de_s['recall@5']:.3f}  MRR {de_s['mrr']:.3f}")
+    add("")
+
+    paired = [c for c in de_cases if c.pair_id and c.pair_id in per_case]
+    if paired:
+        same, de_better, en_better, de_miss = 0, 0, 0, 0
+        for c in paired:
+            de_r, en_r = per_case[c.id][best], per_case[c.pair_id][best]
+            if de_r is None:
+                de_miss += 1
+            elif en_r is None or de_r == en_r:
+                same += 1
+            elif de_r < en_r:
+                de_better += 1
+            else:
+                en_better += 1
+        add(f"  Matched pairs ({len(paired)}): same German document asked in both languages,")
+        add("  same persona, so any difference is attributable to language alone.")
+        add(f"    identical rank      : {same}")
+        add(f"    German ranked better: {de_better}")
+        add(f"    English ranked better: {en_better}")
+        add(f"    German missed entirely: {de_miss}")
+        add("")
+
     misses = [cid for cid, v in per_case.items() if v["hybrid + rerank"] is None]
     if misses:
         add("-" * 84)

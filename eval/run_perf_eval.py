@@ -51,6 +51,7 @@ def main() -> int:
     ap.add_argument("--with-generation", action="store_true")
     ap.add_argument("--repeats", type=int, default=2)
     ap.add_argument("--top-k", type=int, default=6)
+    ap.add_argument("--retrieve-limit", type=int, default=12)
     args = ap.parse_args()
 
     url = os.environ.get("HRRAG_QDRANT_URL")
@@ -80,7 +81,7 @@ def main() -> int:
     # One warm-up so the first measurement does not include lazy CUDA setup.
     warm = GOLD[0]
     embedder.encode_query(warm.query)
-    reranker.rerank(warm.query, store.search(warm.query, personas.get(warm.persona), embedder, limit=20))
+    reranker.rerank(warm.query, store.search(warm.query, personas.get(warm.persona), embedder, limit=12))
 
     for i, case in enumerate(cases, 1):
         user = personas.get(case.persona)
@@ -89,7 +90,7 @@ def main() -> int:
         embedder.encode_query(case.query)
         t1 = time.perf_counter()
 
-        points = store.search(case.query, user, embedder, limit=20)
+        points = store.search(case.query, user, embedder, limit=args.retrieve_limit)
         t2 = time.perf_counter()
 
         context = reranker.rerank(case.query, points, top_k=args.top_k)
