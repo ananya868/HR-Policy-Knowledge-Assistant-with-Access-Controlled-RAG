@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="805" viewBox="0 0 1200 805" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="805" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="600" y="52" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2328">Same question. Different person. Different answer.</text>
+  <text x="600" y="84" text-anchor="middle" font-size="16" fill="#57606a">Documents a person may not see are locked before the search, so the AI never reads them.</text>
+
+  <rect x="300" y="102" width="600" height="34" rx="17" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="600" y="124" text-anchor="middle" font-size="15" fill="#1f2328">Both ask: <tspan font-weight="700">"What are the salary bands for a Lead engineer?"</tspan></text>
+
+  <!-- ================= LANE 1: LENA ================= -->
+  <rect x="20" y="152" width="1160" height="215" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+
+  <rect x="38" y="174" width="180" height="170" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <circle cx="128" cy="214" r="20" fill="#b6d7ff"/>
+  <path d="M 100 264 C 100 236 156 236 156 264 Z" fill="#b6d7ff"/>
+  <text x="128" y="286" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">Lena</text>
+  <text x="128" y="304" text-anchor="middle" font-size="12" fill="#57606a">Software Engineer</text>
+  <text x="128" y="323" text-anchor="middle" font-size="11" fill="#1f2328">Employee · Munich</text>
+  <text x="128" y="338" text-anchor="middle" font-size="11" fill="#1f2328">Full-time · Junior</text>
+
+  <line x1="218" y1="259" x2="246" y2="259" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="174" width="150" height="170" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <path d="M 319 200 v -6 a 6 6 0 0 1 12 0 v 6" fill="none" stroke="#0969da" stroke-width="2.5"/>
+  <rect x="315" y="200" width="20" height="15" rx="2" fill="#0969da"/>
+  <text x="325" y="239" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Permission check</text>
+  <text x="325" y="258" text-anchor="middle" font-size="12" fill="#1f2328">role</text>
+  <text x="325" y="273" text-anchor="middle" font-size="12" fill="#1f2328">site</text>
+  <text x="325" y="288" text-anchor="middle" font-size="12" fill="#1f2328">contract type</text>
+  <text x="325" y="303" text-anchor="middle" font-size="12" fill="#1f2328">seniority</text>
+  <text x="325" y="330" text-anchor="middle" font-size="11" font-weight="700" fill="#0969da">All 4 must match</text>
+
+  <line x1="400" y1="259" x2="426" y2="259" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="440" y="194" font-size="12" font-weight="700" fill="#57606a">Company documents (6 of 25 shown)</text>
+
+  <!-- row 1: searchable -->
+  <rect x="440" y="204" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="450" y="228" font-size="12.5" font-weight="700" fill="#116329">Handbook</text>
+  <text x="450" y="248" font-size="11" fill="#116329">✓ searchable</text>
+  <rect x="585" y="204" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="595" y="228" font-size="12.5" font-weight="700" fill="#116329">Leave Policy</text>
+  <text x="595" y="248" font-size="11" fill="#116329">✓ searchable</text>
+  <rect x="730" y="204" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="740" y="228" font-size="12.5" font-weight="700" fill="#116329">Remote Work</text>
+  <text x="740" y="248" font-size="11" fill="#116329">✓ searchable</text>
+
+  <!-- row 2: locked -->
+  <rect x="440" y="272" width="135" height="58" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="450" y="296" font-size="12.5" font-weight="700" fill="#a40e26">Salary Bands</text>
+  <text x="450" y="316" font-size="11" fill="#a40e26">HR and execs only</text>
+  <path d="M 555 287 v -4 a 4 4 0 0 1 8 0 v 4" fill="none" stroke="#cf222e" stroke-width="1.8"/>
+  <rect x="552" y="287" width="14" height="10" rx="1.5" fill="#cf222e"/>
+
+  <rect x="585" y="272" width="135" height="58" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="595" y="296" font-size="12.5" font-weight="700" fill="#a40e26">Executive Exit</text>
+  <text x="595" y="316" font-size="11" fill="#a40e26">HR and execs only</text>
+  <path d="M 700 287 v -4 a 4 4 0 0 1 8 0 v 4" fill="none" stroke="#cf222e" stroke-width="1.8"/>
+  <rect x="697" y="287" width="14" height="10" rx="1.5" fill="#cf222e"/>
+
+  <rect x="730" y="272" width="135" height="58" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="740" y="296" font-size="12.5" font-weight="700" fill="#a40e26">Hamburg CCTV</text>
+  <text x="740" y="316" font-size="11" fill="#a40e26">Hamburg site only</text>
+  <path d="M 845 287 v -4 a 4 4 0 0 1 8 0 v 4" fill="none" stroke="#cf222e" stroke-width="1.8"/>
+  <rect x="842" y="287" width="14" height="10" rx="1.5" fill="#cf222e"/>
+
+  <line x1="870" y1="259" x2="896" y2="259" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="900" y="174" width="262" height="40" rx="8" fill="#fbefff" stroke="#8250df"/>
+  <text x="1031" y="199" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6639ba">AI reads only the green documents</text>
+
+  <rect x="900" y="224" width="262" height="120" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="914" y="250" font-size="13" fill="#1f2328">The salary bands are in an</text>
+  <text x="914" y="270" font-size="13" fill="#1f2328">internal HR policy you can't</text>
+  <text x="914" y="290" font-size="13" fill="#1f2328">access. Please ask your HR</text>
+  <text x="914" y="310" font-size="13" fill="#1f2328">Business Partner.</text>
+  <text x="914" y="334" font-size="11" font-weight="700" fill="#1a7f37">No salary figures ever reached the AI.</text>
+
+  <!-- ================= LANE 2: SILKE ================= -->
+  <rect x="20" y="385" width="1160" height="215" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+
+  <rect x="38" y="407" width="180" height="170" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <circle cx="128" cy="447" r="20" fill="#ffd8b5"/>
+  <path d="M 100 497 C 100 469 156 469 156 497 Z" fill="#ffd8b5"/>
+  <text x="128" y="519" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">Silke</text>
+  <text x="128" y="537" text-anchor="middle" font-size="12" fill="#57606a">HR Business Partner</text>
+  <text x="128" y="556" text-anchor="middle" font-size="11" fill="#1f2328">HR Admin · Munich</text>
+  <text x="128" y="571" text-anchor="middle" font-size="11" fill="#1f2328">Full-time · Senior</text>
+
+  <line x1="218" y1="492" x2="246" y2="492" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="407" width="150" height="170" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <path d="M 319 433 v -6 a 6 6 0 0 1 12 0 v 6" fill="none" stroke="#0969da" stroke-width="2.5"/>
+  <rect x="315" y="433" width="20" height="15" rx="2" fill="#0969da"/>
+  <text x="325" y="472" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Permission check</text>
+  <text x="325" y="491" text-anchor="middle" font-size="12" fill="#1f2328">role</text>
+  <text x="325" y="506" text-anchor="middle" font-size="12" fill="#1f2328">site</text>
+  <text x="325" y="521" text-anchor="middle" font-size="12" fill="#1f2328">contract type</text>
+  <text x="325" y="536" text-anchor="middle" font-size="12" fill="#1f2328">seniority</text>
+  <text x="325" y="563" text-anchor="middle" font-size="11" font-weight="700" fill="#0969da">All 4 must match</text>
+
+  <line x1="400" y1="492" x2="426" y2="492" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="440" y="427" font-size="12" font-weight="700" fill="#57606a">Company documents (6 of 25 shown)</text>
+
+  <rect x="440" y="437" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="450" y="461" font-size="12.5" font-weight="700" fill="#116329">Handbook</text>
+  <text x="450" y="481" font-size="11" fill="#116329">✓ searchable</text>
+  <rect x="585" y="437" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="595" y="461" font-size="12.5" font-weight="700" fill="#116329">Leave Policy</text>
+  <text x="595" y="481" font-size="11" fill="#116329">✓ searchable</text>
+  <rect x="730" y="437" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="740" y="461" font-size="12.5" font-weight="700" fill="#116329">Remote Work</text>
+  <text x="740" y="481" font-size="11" fill="#116329">✓ searchable</text>
+
+  <rect x="440" y="505" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="450" y="529" font-size="12.5" font-weight="700" fill="#116329">Salary Bands</text>
+  <text x="450" y="549" font-size="11" fill="#116329">✓ searchable</text>
+  <rect x="585" y="505" width="135" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="595" y="529" font-size="12.5" font-weight="700" fill="#116329">Executive Exit</text>
+  <text x="595" y="549" font-size="11" fill="#116329">✓ searchable</text>
+
+  <rect x="730" y="505" width="135" height="58" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+  <text x="740" y="529" font-size="12.5" font-weight="700" fill="#a40e26">Hamburg CCTV</text>
+  <text x="740" y="549" font-size="11" fill="#a40e26">Hamburg site only</text>
+  <path d="M 845 520 v -4 a 4 4 0 0 1 8 0 v 4" fill="none" stroke="#cf222e" stroke-width="1.8"/>
+  <rect x="842" y="520" width="14" height="10" rx="1.5" fill="#cf222e"/>
+
+  <line x1="870" y1="492" x2="896" y2="492" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="900" y="407" width="262" height="40" rx="8" fill="#fbefff" stroke="#8250df"/>
+  <text x="1031" y="432" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6639ba">AI reads only the green documents</text>
+
+  <rect x="900" y="457" width="262" height="120" rx="10" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="914" y="483" font-size="13" fill="#1f2328">Lead Engineer salary band:</text>
+  <text x="914" y="511" font-size="16" font-weight="700" fill="#1f2328">85,000 to 110,000 EUR</text>
+  <text x="914" y="533" font-size="13" fill="#1f2328">midpoint 97,000 EUR</text>
+  <text x="914" y="567" font-size="11" font-weight="700" fill="#1a7f37">Full answer, with its source.</text>
+
+  <!-- ================= BOTTOM: WHY IT IS DIFFERENT ================= -->
+  <rect x="20" y="618" width="570" height="134" rx="12" fill="#fff8f8" stroke="#cf222e"/>
+  <text x="40" y="646" font-size="16" font-weight="700" fill="#a40e26">Typical AI assistant</text>
+  <text x="40" y="671" font-size="13" fill="#57606a">1. Search all documents</text>
+  <text x="40" y="691" font-size="13" fill="#57606a">2. Give everything found to the AI</text>
+  <text x="40" y="711" font-size="13" fill="#57606a">3. Tell the AI to keep secrets</text>
+  <text x="40" y="740" font-size="14" font-weight="700" fill="#a40e26">✗ Secret data is already inside the AI</text>
+
+  <rect x="610" y="618" width="570" height="134" rx="12" fill="#f6fff8" stroke="#1a7f37"/>
+  <text x="630" y="646" font-size="16" font-weight="700" fill="#116329">This project</text>
+  <text x="630" y="671" font-size="13" fill="#57606a">1. Lock what this person may not see</text>
+  <text x="630" y="691" font-size="13" fill="#57606a">2. Search only what is left</text>
+  <text x="630" y="711" font-size="13" fill="#57606a">3. The AI answers from allowed documents only</text>
+  <text x="630" y="740" font-size="14" font-weight="700" fill="#116329">✓ The AI never receives secret data</text>
+
+  <text x="600" y="786" text-anchor="middle" font-size="14" fill="#1f2328">Tested with <tspan font-weight="700">262 attack attempts</tspan> (fake roles, prompt injection, questions in German): <tspan font-weight="700">0 leaks</tspan>.</text>
+</svg>
