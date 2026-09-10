@@ -1,8 +1,8 @@
+![How it works](docs/how-it-works.svg)
+
 # HR & Policy Knowledge Assistant: Access-Controlled RAG (Berechtigungsprüfung)
 
 An AI assistant that answers employees' HR questions, in English or German, with sources. It only ever reads the documents the person asking is allowed to see.
-
-![How it works](docs/how-it-works.svg)
 
 ## What it does
 
