@@ -3,7 +3,7 @@
 An AI assistant that answers HR questions in English or German, with sources, and only ever reads the documents the person asking is allowed to see.
 
 <!-- DEMO VIDEO: replace this line with the video link or embed -->
-**Demo video:** _coming soon_
+[**Demo video:** _coming soon_](https://github.com/user-attachments/assets/46cedf32-7e12-46d3-8b80-168d3e0a2f46)
 
 ## The idea
 
