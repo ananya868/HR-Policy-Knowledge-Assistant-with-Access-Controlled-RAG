@@ -1,5 +1,3 @@
-![How it works](docs/how-it-works.svg)
-
 # HR Policy Assistant: Access-Controlled RAG
 
 An AI assistant that answers HR questions in English or German, with sources, and only ever reads the documents the person asking is allowed to see.
