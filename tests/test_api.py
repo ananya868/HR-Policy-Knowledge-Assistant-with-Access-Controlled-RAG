@@ -34,6 +34,10 @@ def client():
     already present.
     """
     import json
+    import os
+
+    # Tests must exercise the live pipeline, never a cached replay.
+    os.environ["HRRAG_TRACE_CACHE"] = "0"
 
     from hrrag import api as api_module
     from hrrag.embedding import Embedder

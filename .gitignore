@@ -261,3 +261,13 @@ qdrant_storage/
 *.tar
 *.tar.gz
 *.7z
+
+# Web frontend: dependencies and build output (rebuild with npm --prefix web run build)
+web/node_modules/
+web/dist/
+
+# The generic lib/ rule above is for Python builds; the web app keeps source here.
+!web/src/lib/
+
+# Local editor and assistant settings
+.claude/

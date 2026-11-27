@@ -33,6 +33,23 @@ ANTHROPIC_MODEL = "claude-opus-5"
 # prints what a given key actually has access to.
 DEFAULT_OPENAI_MODEL = "gpt-4o"
 
+# Groq exposes an OpenAI-compatible API. Model ids change as Groq retires and
+# adds models; override with HRRAG_GROQ_MODEL, and run scripts/list_models.py
+# to see what a key can reach.
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+
+# Approximate Groq list prices in USD per 1M tokens (input, output), used only
+# to display cost per answer. Unknown models fall back to the default's rate.
+GROQ_PRICES: dict[str, tuple[float, float]] = {
+    "openai/gpt-oss-120b": (0.15, 0.75),
+    "openai/gpt-oss-20b": (0.075, 0.30),
+    "qwen/qwen3.8-27b": (0.29, 0.59),
+    "llama-3.3-70b-versatile": (0.59, 0.79),
+}
+
+_THINK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
+
 MAX_TOKENS = 4096  # answers are short by design; well below any timeout risk
 
 CITATION_RE = re.compile(r"\[([A-Za-z0-9._\-]+__s[A-Za-z0-9.]+__p\d+)\]")
@@ -178,6 +195,26 @@ def build_user_prompt(query: str, user: User, chunks: Sequence[RankedChunk]) -> 
     )
 
 
+_ID = r"[A-Za-z0-9._\-]+__s[A-Za-z0-9.]+__p\d+"
+_CITE_VARIANTS_RE = re.compile(rf"[\[【〔]\s*({_ID}(?:\s*[,;]\s*{_ID})*)\s*[\]】〕]")
+
+
+def normalize_citations(text: str) -> str:
+    """Rewrite citation variants into the canonical `[chunk_id]` form.
+
+    Models differ in how they cite even when asked for square brackets:
+    gpt-oss uses 【id】, others group several ids as [a, b]. Without this, those
+    sources would go unrecognised, so a correctly cited answer would show no
+    sources at all.
+    """
+
+    def expand(m: re.Match) -> str:
+        ids = re.split(r"\s*[,;]\s*", m.group(1))
+        return "".join(f"[{i}]" for i in ids)
+
+    return _CITE_VARIANTS_RE.sub(expand, text)
+
+
 def validate_citations(text: str, chunks: Sequence[RankedChunk]) -> tuple[list[str], list[str]]:
     """Split cited ids into those present in the context and those invented."""
     available = {c.chunk_id for c in chunks}
@@ -194,7 +231,7 @@ def generate_answer(
     client: LLMClient,
 ) -> Answer:
     prompt = build_user_prompt(query, user, chunks)
-    text = client.complete(SYSTEM_PROMPT, prompt)
+    text = normalize_citations(client.complete(SYSTEM_PROMPT, prompt))
     valid, invalid = validate_citations(text, chunks)
     return Answer(
         text=text,
@@ -221,12 +258,27 @@ class OpenAIClient:
     API rejects it.
     """
 
-    def __init__(self, model: str | None = None, max_output_tokens: int | None = MAX_TOKENS):
+    def __init__(
+        self,
+        model: str | None = None,
+        max_output_tokens: int | None = MAX_TOKENS,
+        *,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        provider: str = "openai",
+        price_in_per_1m: float = 2.50,
+        price_out_per_1m: float = 10.00,
+    ):
         import openai
 
-        self._client = openai.OpenAI()
+        # One retry, not the SDK default of two: a provider that is out of
+        # credit or down should fail fast rather than stall the demo.
+        self._client = openai.OpenAI(api_key=api_key, base_url=base_url, max_retries=1)
         self.model = model or os.environ.get("HRRAG_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
         self.max_output_tokens = max_output_tokens
+        self.provider = provider
+        self.price_in_per_1m = float(os.environ.get("HRRAG_PRICE_IN", price_in_per_1m))
+        self.price_out_per_1m = float(os.environ.get("HRRAG_PRICE_OUT", price_out_per_1m))
         self.last_usage: dict = {}
 
     def complete(self, system: str, user: str) -> str:
@@ -267,22 +319,46 @@ class OpenAIClient:
                 "input_tokens": getattr(usage, "prompt_tokens", None),
                 "output_tokens": getattr(usage, "completion_tokens", None),
             }
-        return response.choices[0].message.content or ""
+        # Some reasoning models (Qwen on Groq) put their reasoning inline in
+        # <think> tags. It is not part of the answer and must not be shown.
+        return _THINK_RE.sub("", response.choices[0].message.content or "").strip()
+
+
+def make_groq_client() -> OpenAIClient:
+    """Groq, through its OpenAI-compatible endpoint.
+
+    Groq speaks the OpenAI Chat Completions protocol, so the same client and
+    the same fallback logic apply; only the address, key and prices differ.
+    Prices are Groq's list rates for the default model and are used only to
+    display cost; override them with HRRAG_PRICE_IN / HRRAG_PRICE_OUT.
+    """
+    model = os.environ.get("HRRAG_GROQ_MODEL", DEFAULT_GROQ_MODEL)
+    price_in, price_out = GROQ_PRICES.get(model, GROQ_PRICES[DEFAULT_GROQ_MODEL])
+    return OpenAIClient(
+        model=model,
+        api_key=os.environ["GROQ_API_KEY"],
+        base_url=GROQ_BASE_URL,
+        provider="groq",
+        price_in_per_1m=price_in,
+        price_out_per_1m=price_out,
+    )
 
 
 def make_llm_client() -> LLMClient:
     """Pick a backend from whichever API key is configured.
 
-    OpenAI is preferred when both are present, because that is the key this
-    project is currently set up against.
+    Order: Groq, then OpenAI, then Anthropic. Groq comes first because it is
+    the key this project currently runs against.
     """
+    if os.environ.get("GROQ_API_KEY"):
+        return make_groq_client()
     if os.environ.get("OPENAI_API_KEY"):
         return OpenAIClient()
     if os.environ.get("ANTHROPIC_API_KEY"):
         return AnthropicClient()
     raise RuntimeError(
-        "No LLM API key found. Set OPENAI_API_KEY (or ANTHROPIC_API_KEY) "
-        "in your environment."
+        "No LLM API key found. Set GROQ_API_KEY (or OPENAI_API_KEY / "
+        "ANTHROPIC_API_KEY) in .env."
     )
 
 

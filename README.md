@@ -1,101 +1,79 @@
 ![How it works](docs/how-it-works.svg)
 
-# HR & Policy Knowledge Assistant: Access-Controlled RAG (Berechtigungsprüfung)
+# HR Policy Assistant: Access-Controlled RAG
 
-An AI assistant that answers employees' HR questions, in English or German, with sources. It only ever reads the documents the person asking is allowed to see.
+An AI assistant that answers HR questions in English or German, with sources, and only ever reads the documents the person asking is allowed to see.
 
-## What it does
+<!-- DEMO VIDEO: replace this line with the video link or embed -->
+**Demo video:** _coming soon_
 
-Employees ask questions like *"How many holidays do I get?"* and get a short answer with the policy section it came from.
+## The idea
 
-Different people get different answers, because they are allowed to see different documents. An employee in Munich gets the Bavarian holiday rules. A colleague in Hamburg does not. An HR partner can see salary bands. An engineer cannot.
+Most AI assistants search everything, then ask the AI to keep secrets. This one removes forbidden documents **inside the search itself**, before anything reaches the AI. The AI cannot leak what it never received.
 
-## Why it is different
+A document is searchable only if all four match the person: **role, site, contract type, seniority**. Identity is looked up on the server, never taken from the user.
 
-Most AI assistants search every document first, then tell the AI not to reveal anything secret. The secret is already inside the AI's input at that point, and a clever question can get it out.
+## Same question, two people
 
-This project removes the documents a person may not see **before** the search starts. The AI never receives them, so it has nothing to leak.
+*"What are the salary bands for a Lead engineer?"*
 
-Access is decided by four things about the person: **role, site, contract type and seniority**. A document is searchable only if all four match.
-
-## Example
-
-Both people ask *"What are the salary bands for a Lead engineer?"*
-
-| | Lena, Software Engineer | Silke, HR Business Partner |
+| | Lena, junior engineer, Munich | Silke, HR partner, Munich |
 |---|---|---|
-| Documents blocked | 10 | 1 |
-| Answer | "The salary bands are in an internal HR policy you can't access. Please ask your HR Business Partner." | "85,000 to 110,000 EUR, midpoint 97,000 EUR", with its source |
+| Documents locked | 9 of 25 | 5 of 25 |
+| Matching paragraphs locked | 10 | 1 |
+| Answer | "Not in the documents you can access. Ask your HR Business Partner." | €85,000 / €97,000 / €110,000, with source |
 
-## Results
+## Results (all measured)
 
-All numbers are measured, not estimated.
-
-| What was tested | Result |
+| | |
 |---|---|
-| Attack attempts (fake roles, prompt injection, tricks, German questions) | **0 leaks in 262** |
-| Same test with the lock deliberately broken | 262 leaks, which proves the test can catch a leak |
-| Questions each person *is* allowed to ask | 23 of 23 answered correctly |
-| Right document ranked first / in top 3 (115 test questions) | 89% / 99% |
-| German questions against English documents | almost as accurate as English (score 0.91 vs 0.95) |
-| Search time | about 0.3 seconds |
-| Full answer time | about 2 to 4 seconds, mostly waiting for the AI |
-| Cost per question | about $0.006 |
-| Automated tests | 149 |
+| Attack attempts (fake roles, prompt injection, German tricks) | **0 leaks in 262** |
+| Same attacks with the lock deliberately broken | 262 leaks (proves the test can fail) |
+| Allowed questions answered correctly | 23 / 23 |
+| Right document ranked 1st / in top 3 (115 questions) | 88% / 99% |
+| Reranking gain in top-3 hit rate | 95.7% → 99.1% |
+| Search pipeline (embed + search + rerank), median | 287 ms |
+| AI answer time (Groq) | 1.0 to 2.9 s |
+| Cost per answer | ~$0.0005 on Groq gpt-oss-120b, ~$0.006 on GPT-4o |
+| Automated tests | 154 (147 offline + 7 live AI) |
 
-The second row matters most. A "0 leaks" result only means something if the test can fail, so the lock was broken on purpose and the same test then reported 262 leaks.
+## Data
 
-## How it works
-
-1. **Documents are split into sections.** Each section keeps the access rules of its document.
-2. **The person signs in.** Their role, site, contract type and seniority are looked up on the server, never sent by the user.
-3. **A lock is built from those four facts** and applied inside the search itself.
-4. **The best matches are re-ordered** by a second, more careful model.
-5. **The AI answers only from what is left** and cites its sources. Every source is checked against what it was given.
-6. **Every question is logged** with who asked and what was returned.
-
-## The data
-
-25 made-up internal documents for a fictional company, Solvara Technik GmbH (850 staff, sites in Munich, Berlin and Hamburg). They cover 18 policy types, from leave and working hours to works council agreements (Betriebsvereinbarungen), and are based on German employment law. Some are confidential, such as salary bands and executive exits. Some apply to one site only.
+25 synthetic policy documents, 279 paragraphs, 18 policy types, for a fictional German company (3 sites, 850 staff). Based on German employment law (BetrVG, BUrlG, ArbZG, GDPR). Includes confidential (salary, executive exits) and site-specific documents.
 
 ## Run it
 
-You need Python 3.12 and an OpenAI API key. An NVIDIA GPU is optional but makes it much faster.
+Needs Python 3.12, Node.js 20+ and a Groq API key (OpenAI or Anthropic also work). An NVIDIA GPU is optional.
 
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
-cp .env.example .env          # then add your OPENAI_API_KEY
+cp .env.example .env               # add GROQ_API_KEY
 python scripts/build_chunks.py
 python scripts/index_chunks.py
-python scripts/serve.py
+npm --prefix web install && npm --prefix web run build
+python scripts/serve.py            # open http://localhost:8000
 ```
 
-In a second terminal, start the demo:
-
-```bash
-python -m streamlit run ui/app.py
-```
-
-Run the tests with `python -m pytest tests`.
-
-## Limits
-
-- The documents are synthetic and there are only 25, so the search scores are a guide rather than a benchmark.
-- Access is set per document, not per paragraph.
-- Sign-in is simulated. A real deployment would use the company's login system.
-- All 262 attacks were checked at the search stage. 60 of them were also checked in the AI's written answers.
+Tests: `python -m pytest tests`. Demo video: `python scripts/make_demo_video.py`.
 
 ## Built with
 
-Python, Qdrant, bge-m3, bge-reranker-v2-m3, PyTorch, OpenAI API, FastAPI, Streamlit, Pydantic, pytest, Docker
+Qdrant (filtered hybrid search), bge-m3, bge-reranker-v2-m3, PyTorch, FastAPI, Pydantic, Groq / OpenAI, React, TypeScript, Tailwind CSS, Framer Motion, pytest
 
-## Project layout
+## Limits
+
+- 25 synthetic documents: search scores are a guide, not a benchmark.
+- Access is per document, not per paragraph. Sign-in is simulated.
+- All 262 attacks were checked at the search stage; 60 also in the AI's written answers.
+
+## Layout
 
 ```
-docs/dataset/    the 25 policy documents
-src/hrrag/       the assistant: access rules, search, answers, API
-eval/            leak tests, search quality and speed measurements
-ui/              the demo
-tests/           automated tests
+docs/dataset/   25 policy documents
+src/hrrag/      access rules, search, answers, API
+eval/           leak tests, search quality, speed
+web/            demo app (React)
+scripts/        build, index, serve, demo video
+tests/          automated tests
 ```

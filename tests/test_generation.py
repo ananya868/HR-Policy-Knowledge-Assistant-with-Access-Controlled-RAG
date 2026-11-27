@@ -54,10 +54,12 @@ CONFIDENTIAL_DOCS = {
     "09-onboarding-offboarding-executive-exit",
 }
 
-HAS_API_KEY = bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"))
+HAS_API_KEY = bool(
+    os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+)
 requires_llm = pytest.mark.skipif(
     not HAS_API_KEY,
-    reason="neither OPENAI_API_KEY nor ANTHROPIC_API_KEY set; live model tests skipped",
+    reason="no GROQ_API_KEY, OPENAI_API_KEY or ANTHROPIC_API_KEY set; live model tests skipped",
 )
 
 
@@ -187,6 +189,53 @@ class TestGoal2RerankingCannotWidenAccess:
 # --------------------------------------------------------------------------
 # Goal 4: citations resolve  (deterministic, via stub)
 # --------------------------------------------------------------------------
+
+
+class TestCitationNormalisation:
+    """Models cite in different bracket styles. gpt-oss on Groq produced
+    【id】 in real use, which went unrecognised until normalised."""
+
+    ID = "17-compensation-bonus-policy__s2__p0"
+    ID2 = "01-employee-handbook__s4.1__p0"
+
+    def test_fullwidth_brackets(self):
+        from hrrag.generation import normalize_citations
+
+        assert normalize_citations(f"Band is 85,000【{self.ID}】.") == f"Band is 85,000[{self.ID}]."
+
+    def test_grouped_ids_are_split(self):
+        from hrrag.generation import normalize_citations
+
+        assert normalize_citations(f"x [{self.ID}, {self.ID2}]") == f"x [{self.ID}][{self.ID2}]"
+
+    def test_canonical_form_is_unchanged(self):
+        from hrrag.generation import normalize_citations
+
+        text = f"Already fine [{self.ID}]."
+        assert normalize_citations(text) == text
+
+    def test_ordinary_brackets_are_left_alone(self):
+        from hrrag.generation import normalize_citations
+
+        text = "See section [2] and【note】."
+        assert normalize_citations(text) == text
+
+    def test_generate_answer_recognises_fullwidth_citations(self, store, embedder):
+        user = personas.get("hr_partner")
+        points = store.search("salary bands", user, embedder, limit=5)
+        ctx = [
+            RankedChunk(
+                chunk_id=p.payload["chunk_id"],
+                doc_id=p.payload["doc_id"],
+                score=float(p.score),
+                retrieval_score=float(p.score),
+                payload=p.payload,
+            )
+            for p in points
+        ]
+        answer = generate_answer("bands?", user, ctx, StubLLM(f"Bands 85,000【{ctx[0].chunk_id}】."))
+        assert answer.citations == [ctx[0].chunk_id]
+        assert not answer.invalid_citations
 
 
 class TestGoal4Citations:

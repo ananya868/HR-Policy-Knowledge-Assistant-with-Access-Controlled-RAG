@@ -77,7 +77,7 @@ class ChunkStore:
                 "Fix it in one of two ways:\n\n"
                 "  1. Stop whatever else is holding it. Usually another "
                 "`scripts/serve.py`,\n"
-                "     a Streamlit session, an indexing script, or a test run.\n\n"
+                "     an indexing script, or a test run.\n\n"
                 "  2. Use a Qdrant server, which supports concurrent access:\n"
                 "         docker compose up -d\n"
                 "         set HRRAG_QDRANT_URL=http://localhost:6343\n"

@@ -95,3 +95,48 @@ class Embedder:
 
     def encode_query(self, text: str, max_length: int = 512) -> Encoded:
         return self._encode([text], batch_size=1, max_length=max_length)[0]
+
+    def query_terms(self, text: str, enc: Encoded) -> list[dict]:
+        """The sparse half of the query, as readable words in question order.
+
+        bge-m3 assigns a weight to each subword token it considers important.
+        Subwords are merged back into whole words (keeping the strongest
+        weight) so the breakdown reads as the user's own words.
+        """
+        tok = self._model.tokenizer
+        weights = dict(zip(enc.sparse_indices, enc.sparse_values))
+        ids = tok(text, add_special_tokens=False)["input_ids"]
+        pieces = tok.convert_ids_to_tokens(ids)
+
+        words: list[dict] = []
+        for tid, piece in zip(ids, pieces):
+            starts_word = piece.startswith("▁") or not words
+            clean = piece.replace("▁", "")
+            w = float(weights.get(int(tid), 0.0))
+            if starts_word:
+                words.append({"token": clean, "weight": w})
+            else:
+                words[-1]["token"] += clean
+                words[-1]["weight"] = max(words[-1]["weight"], w)
+
+        out, seen = [], set()
+        for word in words:
+            t = word["token"].strip().strip("?!.,;:\"'()[]")
+            # Words the model gave no weight to (the, a, for) carry no signal.
+            if not t or word["weight"] <= 0 or not any(ch.isalnum() for ch in t):
+                continue
+            key = t.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append({"token": t, "weight": round(word["weight"], 4)})
+        return out
+
+    @staticmethod
+    def dense_preview(enc: Encoded, cells: int = 96) -> list[float]:
+        """Downsample the 1024-d dense vector to a strip for display, scaled to [-1, 1]."""
+        v = enc.dense
+        step = len(v) / cells
+        means = [sum(v[int(i * step): int((i + 1) * step)]) / max(1, int((i + 1) * step) - int(i * step)) for i in range(cells)]
+        peak = max(abs(x) for x in means) or 1.0
+        return [round(x / peak, 3) for x in means]
